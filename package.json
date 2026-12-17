@@ -13,40 +13,80 @@
   "main": "./dist/extension.js",
   "contributes": {
       "commands": [
-          {
-              "command": "cp-runner.quickRun",
-              "title": "CP Runner: Quick Run"
-          },
-          {
-              "command": "cp-runner.fullTest",
-              "title": "CP Runner: Full Test"
-          },
-          {
-              "command": "cp-runner.reset",
-              "title": "CP Runner: Reset"
-          },
-          {
-              "command": "cp-runner.clearTestcases",
-              "title": "CP Runner: Clear Testcases"
-          }
+        {
+            "command": "cp-runner.quickRun",
+            "title": "CP Runner: Quick Run"
+        },
+        {
+            "command": "cp-runner.fullTest",
+            "title": "CP Runner: Full Test"
+        },
+        {
+            "command": "cp-runner.reset",
+            "title": "CP Runner: Reset"
+        },
+        {
+            "command": "cp-runner.clearTestcases",
+            "title": "CP Runner: Clear Testcases"
+        },
+        {
+            "command": "cp-runner.initializeWorkspace",
+            "title": "CP Runner: Initialize Workspace"
+        },
+        {
+            "command": "cp-runner.recreateWorkspace",
+            "title": "CP Runner: Recreate Workspace Structure"
+        },
+        {
+            "command": "cp-runner.openWorkspace",
+            "title": "CP Runner: Open Workspace"
+        },
+        {
+            "command": "cp-runner.regenerateTemplate",
+            "title": "CP Runner: Regenerate Template"
+        },
+
+        {
+            "command": "cp-runner.selectLanguage",
+            "title": "CP Runner: Select Language"
+        },
+        {
+            "command": "cp-runner.setDefaultLanguage",
+            "title": "CP Runner: Set Default Language"
+        },
+        {
+            "command": "cp-runner.checkToolchains",
+            "title": "CP Runner: Check Toolchains"
+        }
+
+
       ],
       "keybindings": [
-          {
-              "command": "cp-runner.quickRun",
-              "key": "ctrl+'"
-          },
-          {
-              "command": "cp-runner.fullTest",
-              "key": "ctrl+enter"
-          },
-          {
-              "command": "cp-runner.reset",
-              "key": "ctrl+shift+backspace"
-          },
-          {
-              "command": "cp-runner.clearTestcases",
-              "key": "ctrl+shift+delete"
-          }
+        {
+            "command": "cp-runner.quickRun",
+            "key": "ctrl+'"
+        },
+        {
+            "command": "cp-runner.fullTest",
+            "key": "ctrl+enter"
+        },
+        {
+            "command": "cp-runner.reset",
+            "key": "ctrl+shift+backspace"
+        },
+        {
+            "command": "cp-runner.clearTestcases",
+            "key": "ctrl+shift+delete"
+        },
+        {
+            "command": "cp-runner.recreateWorkspace",
+            "key": "ctrl+shift+r"
+        },
+        {
+            "command": "cp-runner.openWorkspace",
+            "key": "ctrl+shift+o"
+        }
+
       ]
   },
   "scripts": {

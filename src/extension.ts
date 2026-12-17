@@ -1,430 +1,344 @@
 import * as vscode from 'vscode';
-import {
-    getCPRunnerRoot
-} from './config';
 
 import {
-    compile,
-    runProgram,
-    needsCompilation,
-    loadConfig
-} from './runner';
+    promptAndInitializeWorkspace
+} from "./workspace/initializer";
 
 import {
-    runFullTest
-} from './judge';
+    runWorkspaceRepair,
+    regenerateTemplate
+} from "./workspace/repair";
 
-import * as path from 'path';
+import {
+    getCPWorkspaceRoot,
+    openRememberedWorkspace
+} from "./workspace/workspaceManager";
 
-async function saveCPFiles(
-    root: string,
-    includeExpected: boolean = false
-): Promise<void> {
+import {
+    selectLanguage,
+    setDefaultLanguage
+} from "./languages/languageManager";
 
-    const files = [
-        'main.cpp',
-        'input.txt'
-    ];
+import {
+    checkAllToolchains
+} from "./toolchains/commands";
 
-    if (includeExpected) {
-        files.push('expected.txt');
-    }
-
-    for (const file of files) {
-
-        const filePath = vscode.Uri.file(
-            path.join(root, file)
-        );
-
-        const document =
-            await vscode.workspace.openTextDocument(
-                filePath
-            );
-
-        if (document.isDirty) {
-            await document.save();
-        }
-    }
-}
-
-const resetCommand =
-    vscode.commands.registerCommand(
-        'cp-runner.reset',
-        async () => {
-
-            const root = getCPRunnerRoot();
-
-            if (!root) {
-                return;
-            }
-
-            const mainPath =
-                vscode.Uri.file(
-                    path.join(root, 'main.cpp')
-                );
-
-            const templatePath =
-                vscode.Uri.file(
-                    path.join(root, 'template.cpp')
-                );
-
-            try {
-
-                const template =
-                    await vscode.workspace.fs.readFile(
-                        templatePath
-                    );
-
-                let content =
-                    Buffer.from(template).toString('utf8');
-
-                const marker = '$$';
-                const position =
-                    content.indexOf(marker);
-
-                if (position !== -1) {
-                    content =
-                        content.slice(0, position) +
-                        content.slice(
-                            position + marker.length
-                        );
-                }
-
-                const document =
-                    await vscode.workspace.openTextDocument(
-                        mainPath
-                    );
-
-                const edit =
-                    new vscode.WorkspaceEdit();
-
-                const fullRange =
-                    new vscode.Range(
-                        document.positionAt(0),
-                        document.positionAt(
-                            document.getText().length
-                        )
-                    );
-
-                edit.replace(
-                    mainPath,
-                    fullRange,
-                    content
-                );
-
-                await vscode.workspace.applyEdit(
-                    edit
-                );
-
-                const editor =
-                    await vscode.window.showTextDocument(
-                        document
-                    );
-
-                if (position !== -1) {
-
-                    const cursor =
-                        document.positionAt(position);
-
-                    editor.selection =
-                        new vscode.Selection(
-                            cursor,
-                            cursor
-                        );
-
-                    editor.revealRange(
-                        new vscode.Range(
-                            cursor,
-                            cursor
-                        )
-                    );
-                }
-
-            } catch (error) {
-
-                const message =
-                    error instanceof Error
-                        ? error.message
-                        : String(error);
-
-                vscode.window.showErrorMessage(
-                    `❌ CP Runner: ${message}`
-                );
-            }
-        }
-    );
-
-const clearTestcasesCommand =
-    vscode.commands.registerCommand(
-        'cp-runner.clearTestcases',
-        async () => {
-
-            const root = getCPRunnerRoot();
-
-            if (!root) {
-                return;
-            }
-
-            const files = [
-                'input.txt',
-                'expected.txt',
-                'output.txt'
-            ];
-
-            try {
-
-                const edit =
-                    new vscode.WorkspaceEdit();
-
-                for (const file of files) {
-
-                    const filePath =
-                        vscode.Uri.file(
-                            path.join(root, file)
-                        );
-
-                    const document =
-                        await vscode.workspace.openTextDocument(
-                            filePath
-                        );
-
-                    const fullRange =
-                        new vscode.Range(
-                            document.positionAt(0),
-                            document.positionAt(
-                                document.getText().length
-                            )
-                        );
-
-                    edit.replace(
-                        filePath,
-                        fullRange,
-                        ''
-                    );
-                }
-
-                await vscode.workspace.applyEdit(edit);
-
-            } catch (error) {
-
-                const message =
-                    error instanceof Error
-                        ? error.message
-                        : String(error);
-
-                vscode.window.showErrorMessage(
-                    `❌ CP Runner: ${message}`
-                );
-            }
-        }
-    );
+import {
+    registerExecutionCommands
+} from "./commands/executionCommands";
 
 export function activate(
     context: vscode.ExtensionContext
 ) {
 
-    /*
-     * QUICK RUN
-     */
+    // /*
+    //  * QUICK RUN
+    //  */
 
-    const quickRunCommand =
+    // const quickRunCommand =
+    //     vscode.commands.registerCommand(
+    //         'cp-runner.quickRun',
+    //         async () => {
+
+    //             const root =
+    //                 getCPRunnerRoot();
+
+    //             if (!root) {
+    //                 return;
+    //             }
+
+    //             const config =
+    //                 loadConfig(root);
+
+    //             try {
+
+    //                 await vscode.window.withProgress(
+    //                     {
+    //                         location:
+    //                             vscode.ProgressLocation.Notification,
+
+    //                         title:
+    //                             'CP Runner',
+
+    //                         cancellable:
+    //                             false
+    //                     },
+
+    //                     async (progress) => {
+
+    //                         progress.report({
+    //                             message:
+    //                                 'Running...'
+    //                         });
+
+    //                         await saveCPFiles(root);
+
+    //                         if (needsCompilation(root)) {
+    //                             await compile(root);
+    //                         }
+
+    //                         const time =
+    //                             await runProgram(root);
+
+    //                         progress.report({
+    //                             message:
+    //                                 `✓ Completed in ${time.toFixed(2)} ms`
+    //                         });
+
+    //                         await new Promise(
+    //                             resolve =>
+    //                                 setTimeout(
+    //                                     resolve,
+    //                                     config.messageTimeoutMs
+    //                                 )
+    //                         );
+    //                     }
+    //                 );
+
+    //             } catch (error) {
+
+    //                 const message =
+    //                     error instanceof Error
+    //                         ? error.message
+    //                         : String(error);
+
+    //                 vscode.window.showErrorMessage(
+    //                     `✗ CP Runner: ${message}`
+    //                 );
+    //             }
+    //         }
+    //     );
+
+
+    // /*
+    //  * FULL TEST
+    //  */
+
+    // const fullTestCommand =
+    //     vscode.commands.registerCommand(
+    //         'cp-runner.fullTest',
+    //         async () => {
+
+    //             const root =
+    //                 getCPRunnerRoot();
+
+    //             if (!root) {
+    //                 return;
+    //             }
+
+    //             const config =
+    //                 loadConfig(root);
+
+    //             try {
+
+    //                 await vscode.window.withProgress(
+    //                     {
+    //                         location:
+    //                             vscode.ProgressLocation.Notification,
+
+    //                         title:
+    //                             'CP Runner',
+
+    //                         cancellable:
+    //                             false
+    //                     },
+
+    //                     async (progress) => {
+
+    //                         progress.report({
+    //                             message:
+    //                                 'Testing...'
+    //                         });
+
+    //                         /*
+    //                          * Save main.cpp,
+    //                          * input.txt and expected.txt
+    //                          */
+    //                         await saveCPFiles(
+    //                             root,
+    //                             true
+    //                         );
+
+    //                         /*
+    //                          * Compile only when required.
+    //                          */
+    //                         if (needsCompilation(root)) {
+
+    //                             progress.report({
+    //                                 message:
+    //                                     'Compiling...'
+    //                             });
+
+    //                             await compile(root);
+    //                         }
+
+    //                         progress.report({
+    //                             message:
+    //                                 'Running tests...'
+    //                         });
+
+    //                         /*
+    //                          * Entire input.txt is passed
+    //                          * to the program ONCE.
+    //                          */
+    //                         const result =
+    //                             await runFullTest(root);
+
+    //                         if (result.passed) {
+
+    //                             progress.report({
+    //                                 message:
+    //                                     `✅ All tests passed — ${result.executionTimeMs.toFixed(2)} ms`
+    //                             });
+
+    //                         } else {
+
+    //                             progress.report({
+    //                                 message:
+    //                                     `❌ Wrong Answer — ${result.executionTimeMs.toFixed(2)} ms`
+    //                             });
+    //                         }
+
+    //                         await new Promise(
+    //                             resolve =>
+    //                                 setTimeout(
+    //                                     resolve,
+    //                                     config.messageTimeoutMs
+    //                                 )
+    //                         );
+    //                     }
+    //                 );
+
+    //             } catch (error) {
+
+    //                 const message =
+    //                     error instanceof Error
+    //                         ? error.message
+    //                         : String(error);
+
+    //                 /*
+    //                  * Compilation errors come here,
+    //                  * as well as runtime/timeout errors.
+    //                  */
+    //                 vscode.window.showErrorMessage(
+    //                     `❌ CP Runner: ${message}`
+    //                 );
+    //             }
+    //         }
+    //     );
+
+
+    // context.subscriptions.push(
+    //     quickRunCommand,
+    //     fullTestCommand,
+	// 	resetCommand
+    // );
+
+    const initializeWorkspaceCommand =
         vscode.commands.registerCommand(
-            'cp-runner.quickRun',
+            "cp-runner.initializeWorkspace",
             async () => {
-
-                const root =
-                    getCPRunnerRoot();
-
-                if (!root) {
-                    return;
-                }
-
-                const config =
-                    loadConfig(root);
-
-                try {
-
-                    await vscode.window.withProgress(
-                        {
-                            location:
-                                vscode.ProgressLocation.Notification,
-
-                            title:
-                                'CP Runner',
-
-                            cancellable:
-                                false
-                        },
-
-                        async (progress) => {
-
-                            progress.report({
-                                message:
-                                    'Running...'
-                            });
-
-                            await saveCPFiles(root);
-
-                            if (needsCompilation(root)) {
-                                await compile(root);
-                            }
-
-                            const time =
-                                await runProgram(root);
-
-                            progress.report({
-                                message:
-                                    `✓ Completed in ${time.toFixed(2)} ms`
-                            });
-
-                            await new Promise(
-                                resolve =>
-                                    setTimeout(
-                                        resolve,
-                                        config.messageTimeoutMs
-                                    )
-                            );
-                        }
-                    );
-
-                } catch (error) {
-
-                    const message =
-                        error instanceof Error
-                            ? error.message
-                            : String(error);
-
-                    vscode.window.showErrorMessage(
-                        `✗ CP Runner: ${message}`
-                    );
-                }
+                await promptAndInitializeWorkspace(context);
             }
         );
 
-
-    /*
-     * FULL TEST
-     */
-
-    const fullTestCommand =
+    const recreateWorkspaceCommand =
         vscode.commands.registerCommand(
-            'cp-runner.fullTest',
+            "cp-runner.recreateWorkspace",
             async () => {
-
-                const root =
-                    getCPRunnerRoot();
+                const root = await getCPWorkspaceRoot(context);
 
                 if (!root) {
+                    vscode.window.showWarningMessage(
+                        "Open or initialize a CP Runner workspace first."
+                    );
                     return;
                 }
 
-                const config =
-                    loadConfig(root);
-
-                try {
-
-                    await vscode.window.withProgress(
-                        {
-                            location:
-                                vscode.ProgressLocation.Notification,
-
-                            title:
-                                'CP Runner',
-
-                            cancellable:
-                                false
-                        },
-
-                        async (progress) => {
-
-                            progress.report({
-                                message:
-                                    'Testing...'
-                            });
-
-                            /*
-                             * Save main.cpp,
-                             * input.txt and expected.txt
-                             */
-                            await saveCPFiles(
-                                root,
-                                true
-                            );
-
-                            /*
-                             * Compile only when required.
-                             */
-                            if (needsCompilation(root)) {
-
-                                progress.report({
-                                    message:
-                                        'Compiling...'
-                                });
-
-                                await compile(root);
-                            }
-
-                            progress.report({
-                                message:
-                                    'Running tests...'
-                            });
-
-                            /*
-                             * Entire input.txt is passed
-                             * to the program ONCE.
-                             */
-                            const result =
-                                await runFullTest(root);
-
-                            if (result.passed) {
-
-                                progress.report({
-                                    message:
-                                        `✅ All tests passed — ${result.executionTimeMs.toFixed(2)} ms`
-                                });
-
-                            } else {
-
-                                progress.report({
-                                    message:
-                                        `❌ Wrong Answer — ${result.executionTimeMs.toFixed(2)} ms`
-                                });
-                            }
-
-                            await new Promise(
-                                resolve =>
-                                    setTimeout(
-                                        resolve,
-                                        config.messageTimeoutMs
-                                    )
-                            );
-                        }
-                    );
-
-                } catch (error) {
-
-                    const message =
-                        error instanceof Error
-                            ? error.message
-                            : String(error);
-
-                    /*
-                     * Compilation errors come here,
-                     * as well as runtime/timeout errors.
-                     */
-                    vscode.window.showErrorMessage(
-                        `❌ CP Runner: ${message}`
-                    );
-                }
+                await runWorkspaceRepair(root);
             }
         );
 
+    const openWorkspaceCommand =
+        vscode.commands.registerCommand(
+            "cp-runner.openWorkspace",
+            async () => {
+                await openRememberedWorkspace(context);
+            }
+        );
+
+    const regenerateTemplateCommand =
+        vscode.commands.registerCommand(
+            "cp-runner.regenerateTemplate",
+            async () => {
+                const root = await getCPWorkspaceRoot(context);
+
+                if (!root) {
+                    vscode.window.showWarningMessage(
+                        "Open or initialize a CP Runner workspace first."
+                    );
+                    return;
+                }
+
+                const selected = await vscode.window.showQuickPick(
+                    [
+                        { label: "C++", value: "cpp" as const },
+                        { label: "Python", value: "python" as const },
+                        { label: "Java", value: "java" as const }
+                    ],
+                    {
+                        placeHolder: "Choose the template to regenerate"
+                    }
+                );
+
+                if (!selected) {
+                    return;
+                }
+
+                await regenerateTemplate(root, selected.value);
+            }
+        );
 
     context.subscriptions.push(
-        quickRunCommand,
-        fullTestCommand,
-		resetCommand
+        initializeWorkspaceCommand,
+        recreateWorkspaceCommand,
+        openWorkspaceCommand,
+        regenerateTemplateCommand
     );
+
+
+    const selectLanguageCommand =
+        vscode.commands.registerCommand(
+            "cp-runner.selectLanguage",
+            async () => {
+                await selectLanguage(context);
+            }
+        );
+
+    const setDefaultLanguageCommand =
+        vscode.commands.registerCommand(
+            "cp-runner.setDefaultLanguage",
+            async () => {
+                await setDefaultLanguage(context);
+            }
+        );
+
+    const checkToolchainsCommand =
+        vscode.commands.registerCommand(
+            "cp-runner.checkToolchains",
+            async () => {
+                await checkAllToolchains(context);
+            }
+        );
+
+    context.subscriptions.push(
+        selectLanguageCommand,
+        setDefaultLanguageCommand,
+        checkToolchainsCommand
+    );
+
+    registerExecutionCommands(context);
+
 }
 
 export function deactivate() {}
