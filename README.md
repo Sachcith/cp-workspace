@@ -203,7 +203,7 @@ Found a bug or have an idea for improvement?
 
 Contributions, suggestions, and bug reports are welcome.
 
-**GitHub Repository:** https://github.com/YOUR-USERNAME/cp-runner
+**GitHub Repository:** https://github.com/Sachcith/cp-runner
 
 Report issues or contribute through the GitHub repository.
 
