@@ -1,8 +1,8 @@
-# CP Runner
+# CP Workspace
 
 **A simple, structured competitive programming environment inside Visual Studio Code.**
 
-CP Runner helps you manage and execute competitive programming solutions in **C++, Python, and Java** without repeatedly configuring files and execution commands.
+CP Workspace helps you manage and execute competitive programming solutions in **C++, Python, and Java** without repeatedly configuring files and execution commands.
 
 It provides automatic language detection, workspace initialization, template management, toolchain detection, quick execution, and testcase comparison.
 
@@ -36,7 +36,7 @@ Make sure the required compiler or interpreter is installed and accessible throu
 
 ### 1. Install
 
-Install **CP Runner** from the Visual Studio Code Marketplace.
+Install **CP Workspace** from the Visual Studio Code Marketplace.
 
 ### 2. Initialize Your Workspace
 
@@ -45,7 +45,7 @@ Install **CP Runner** from the Visual Studio Code Marketplace.
 3. Search for `CP Runner: Initialize Workspace`.
 4. Select the directory where you want your competitive programming workspace.
 
-CP Runner will automatically create the required workspace structure.
+CP Workspace will automatically create the required workspace structure.
 
 ### 3. Start Coding
 
@@ -62,7 +62,7 @@ Write your solution and use the execution commands or keyboard shortcuts to run 
 The default workspace looks like this:
 
 ```text
-CPRunner/
+CPWorkspace/
 │
 ├── config.json
 │
@@ -111,7 +111,7 @@ Runs your solution against the configured testcases.
 2. Place the expected output in `testcases/expected.txt`.
 3. Execute Full Test.
 
-CP Runner compares the actual output with the expected output and reports whether the test passed or failed.
+CP Workspace compares the actual output with the expected output and reports whether the test passed or failed.
 
 The execution report includes:
 
@@ -134,7 +134,7 @@ The output is written to `output/output.txt`.
 | `Ctrl + Shift + Backspace` | Reset | Restores the source file from its template. |
 | `Ctrl + Shift + Delete` | Clear Testcases | Clears input and expected output files. |
 | `Ctrl + Shift + R` | Recreate Workspace Structure | Repairs missing workspace files and directories while preserving existing content. |
-| `Ctrl + Shift + O` | Open Workspace | Opens the configured CP Runner workspace. |
+| `Ctrl + Shift + O` | Open Workspace | Opens the configured CP Workspace workspace. |
 
 All other CP Runner commands are available through the VS Code Command Palette.
 
@@ -146,22 +146,22 @@ Press `Ctrl + Shift + P` and search for `CP Runner` to access the following comm
 
 | Command | Description |
 |---|---|
-| Initialize Workspace | Creates a new CP Runner workspace. |
-| Recreate Workspace Structure | Repairs missing workspace files and directories while preserving existing content. |
-| Regenerate Template | Regenerates a source file using its language template. Requires confirmation before overwriting. |
-| Open Workspace | Opens the configured CP Runner workspace. |
-| Select Language | Manually selects the programming language. |
-| Set Default Language | Changes the default programming language. |
-| Show Detected Language | Displays the language detected for the active file. |
-| Check Toolchains | Checks the availability of supported compilers and interpreters. |
-| Quick Run | Executes the active solution. |
-| Full Test | Runs the solution against configured testcases. |
-| Reset | Restores the source file from its template. |
-| Clear Testcases | Clears the input and expected output files. |
+| CP Runner: Initialize Workspace | Creates a new CP Workspace workspace. |
+| CP Runner: Recreate Workspace Structure | Repairs missing workspace files and directories while preserving existing content. |
+| CP Runner: Regenerate Template | Regenerates a source file using its language template. Requires confirmation before overwriting. |
+| CP Runner: Open Workspace | Opens the configured CP Workspace workspace. |
+| CP Runner: Select Language | Manually selects the programming language. |
+| CP Runner: Set Default Language | Changes the default programming language. |
+| CP Runner: Show Detected Language | Displays the language detected for the active file. |
+| CP Runner: Check Toolchains | Checks the availability of supported compilers and interpreters. |
+| CP Runner: Quick Run | Executes the active solution. |
+| CP Runner: Full Test | Runs the solution against configured testcases. |
+| CP Runner: Reset | Restores the source file from its template. |
+| CP Runner: Clear Testcases | Clears the input and expected output files. |
 
 ## Configuration
 
-CP Runner uses `config.json` in the workspace root.
+CP Workspace uses `config.json` in the workspace root.
 
 It allows you to customize:
 
@@ -205,6 +205,6 @@ Found a bug or have an idea for improvement?
 
 Contributions, suggestions, and bug reports are welcome.
 
-**GitHub Repository:** https://github.com/Sachcith/cp-runner
+**GitHub Repository:** https://github.com/Sachcith/cp-workspace
 
-Report issues or contribute through the GitHub repository.  
+Report issues or contribute through the GitHub repository.
