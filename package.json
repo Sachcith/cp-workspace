@@ -2,7 +2,8 @@
   "name": "cp-runner",
   "displayName": "cp-runner",
   "description": "A dedicated competitive programming runner for C++",
-  "version": "0.0.1",
+  "publisher": "SachcithGN",
+  "version": "1.0.0",
   "engines": {
     "vscode": "^1.132.0"
   },
