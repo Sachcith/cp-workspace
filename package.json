@@ -1,6 +1,6 @@
 {
-  "name": "cp-runner",
-  "displayName": "cp-runner",
+  "name": "cp-workspace",
+  "displayName": "cp-workspace",
   "description": "A dedicated competitive programming runner for C++",
   "publisher": "SachcithGN",
   "version": "1.0.0",
