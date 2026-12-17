@@ -206,7 +206,3 @@ Contributions, suggestions, and bug reports are welcome.
 **GitHub Repository:** https://github.com/Sachcith/cp-runner
 
 Report issues or contribute through the GitHub repository.
-
-## License
-
-See the project's repository for license information.
