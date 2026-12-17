@@ -92,7 +92,7 @@ CPRunner/
 
 ### Quick Run
 
-<badge color="success">Ctrl + '</badge>
+`Ctrl + '`
 
 Runs the active solution.
 
@@ -103,7 +103,7 @@ Runs the active solution.
 
 ### Full Test
 
-<badge color="success">Ctrl + Enter</badge>
+`Ctrl + Enter`
 
 Runs your solution against the configured testcases.
 
@@ -133,6 +133,8 @@ The output is written to `output/output.txt`.
 | `Ctrl + Enter` | Full Test | Runs and compares the solution against expected output. |
 | `Ctrl + Shift + Backspace` | Reset | Restores the source file from its template. |
 | `Ctrl + Shift + Delete` | Clear Testcases | Clears input and expected output files. |
+| `Ctrl + Shift + R` | Recreate Workspace Structure | Repairs missing workspace files and directories while preserving existing content. |
+| `Ctrl + Shift + O` | Open Workspace | Opens the configured CP Runner workspace. |
 
 All other CP Runner commands are available through the VS Code Command Palette.
 
@@ -205,4 +207,4 @@ Contributions, suggestions, and bug reports are welcome.
 
 **GitHub Repository:** https://github.com/Sachcith/cp-runner
 
-Report issues or contribute through the GitHub repository.
+Report issues or contribute through the GitHub repository.  

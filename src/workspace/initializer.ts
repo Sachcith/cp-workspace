@@ -1,4 +1,3 @@
-
 import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
@@ -24,6 +23,7 @@ import {
 } from "./fileManager";
 
 import { DEFAULT_TEMPLATES } from "./templates";
+import { PENDING_LAYOUT_KEY } from "./layoutInitializer";
 
 export interface WorkspaceResult {
     root: string;
@@ -188,18 +188,30 @@ export async function promptAndInitializeWorkspace(
         );
 
         if (choice === "Open in Current Window") {
+            await context.globalState.update(PENDING_LAYOUT_KEY, {
+                root,
+                language: selected.value
+            });
+
             await vscode.commands.executeCommand(
                 "vscode.openFolder",
                 vscode.Uri.file(root),
                 { forceNewWindow: false }
             );
-        } else if (choice === "Open in New Window") {
+        }
+        else if (choice === "Open in New Window") {
+            await context.globalState.update(PENDING_LAYOUT_KEY, {
+                root,
+                language: selected.value
+            });
+
             await vscode.commands.executeCommand(
                 "vscode.openFolder",
                 vscode.Uri.file(root),
                 { forceNewWindow: true }
             );
         }
+        
     } catch (error) {
         vscode.window.showErrorMessage(
             `CP Runner initialization failed: ${

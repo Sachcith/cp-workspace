@@ -27,6 +27,10 @@ import {
     registerExecutionCommands
 } from "./commands/executionCommands";
 
+import {
+    applyPendingWorkspaceLayout
+} from "./workspace/layoutInitializer";
+
 export function activate(
     context: vscode.ExtensionContext
 ) {
@@ -338,6 +342,14 @@ export function activate(
     );
 
     registerExecutionCommands(context);
+    
+    // context.subscriptions.push(
+    //     vscode.workspace.onDidChangeWorkspaceFolders(() => {
+    //         void applyPendingWorkspaceLayout(context);
+    //     })
+    // );
+
+    void applyPendingWorkspaceLayout(context);
 
 }
 
